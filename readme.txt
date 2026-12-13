@@ -21,6 +21,7 @@ OpenGive adds a donation form to your site and takes payments with Stripe Checko
 * **Donations list** in the admin, with filters and CSV export.
 * **Test and live modes**, kept apart in the list and the export.
 * **Privacy**: donor data is included in WordPress's Export and Erase Personal Data tools, and can be removed when the plugin is deleted.
+* **Full archive**: download a zip of every donor and donation as CSV files, to keep your records if you close the site.
 
 OpenGive keeps its own donors and donations tables. The schema already has room for UK Gift Aid (home address and eligible/claimed flags), which is planned for a later version.
 

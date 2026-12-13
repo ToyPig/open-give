@@ -21,6 +21,7 @@ class OpenGive_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_opengive_export', array( __CLASS__, 'export_csv' ) );
+		add_action( 'admin_post_opengive_archive', array( __CLASS__, 'download_archive' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( OPENGIVE_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
@@ -155,43 +156,175 @@ class OpenGive_Admin {
 		// UTF-8 byte order mark so spreadsheet apps read accented names correctly.
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 
-		fputcsv(
-			$out,
-			array( 'ID', 'Date (UTC)', 'First name', 'Last name', 'Email', 'Address line 1', 'Address line 2', 'Town or city', 'Postcode', 'Country', 'Frequency', 'Currency', 'Gift', 'Fee covered', 'Total', 'Status', 'Subscription status', 'Gift Aid eligible', 'Stripe payment', 'Stripe subscription', 'Renewal of' )
-		);
-
-		$labels = OpenGive_Settings::frequency_labels();
+		fputcsv( $out, self::donation_csv_header() );
 		foreach ( $result['rows'] as $row ) {
-			$decimals = OpenGive_Money::decimals( $row->currency );
-			$div      = pow( 10, $decimals );
-			$cells    = array(
-				$row->id,
-				$row->created_at,
-				$row->first_name,
-				$row->last_name,
-				$row->email,
-				$row->address_line1,
-				$row->address_line2,
-				$row->city,
-				$row->postcode,
-				$row->country,
-				isset( $labels[ $row->frequency ] ) ? $labels[ $row->frequency ] : $row->frequency,
-				$row->currency,
-				number_format( $row->amount / $div, $decimals, '.', '' ),
-				number_format( $row->fee_amount / $div, $decimals, '.', '' ),
-				number_format( $row->total_amount / $div, $decimals, '.', '' ),
-				$row->status,
-				$row->subscription_status,
-				$row->gift_aid_eligible ? 'yes' : 'no',
-				$row->stripe_payment_intent_id ? $row->stripe_payment_intent_id : $row->stripe_invoice_id,
-				$row->stripe_subscription_id,
-				$row->parent_id ? $row->parent_id : '',
-			);
-			fputcsv( $out, array_map( array( __CLASS__, 'csv_safe' ), $cells ) );
+			fputcsv( $out, self::donation_csv_row( $row ) );
 		}
 
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
+	}
+
+	/**
+	 * Column headings for the donations CSV.
+	 *
+	 * @return string[]
+	 */
+	private static function donation_csv_header() {
+		return array( 'ID', 'Mode', 'Date (UTC)', 'First name', 'Last name', 'Email', 'Address line 1', 'Address line 2', 'Town or city', 'Postcode', 'Country', 'Frequency', 'Currency', 'Gift', 'Fee covered', 'Total', 'Status', 'Subscription status', 'Gift Aid eligible', 'Gift Aid claimed', 'Stripe payment', 'Stripe subscription', 'Renewal of' );
+	}
+
+	/**
+	 * One donations CSV row.
+	 *
+	 * @param object $row Donation joined with donor.
+	 * @return string[]
+	 */
+	private static function donation_csv_row( $row ) {
+		$labels   = OpenGive_Settings::frequency_labels();
+		$decimals = OpenGive_Money::decimals( $row->currency );
+		$div      = pow( 10, $decimals );
+		$cells    = array(
+			$row->id,
+			$row->mode,
+			$row->created_at,
+			$row->first_name,
+			$row->last_name,
+			$row->email,
+			$row->address_line1,
+			$row->address_line2,
+			$row->city,
+			$row->postcode,
+			$row->country,
+			isset( $labels[ $row->frequency ] ) ? $labels[ $row->frequency ] : $row->frequency,
+			$row->currency,
+			number_format( $row->amount / $div, $decimals, '.', '' ),
+			number_format( $row->fee_amount / $div, $decimals, '.', '' ),
+			number_format( $row->total_amount / $div, $decimals, '.', '' ),
+			$row->status,
+			$row->subscription_status,
+			$row->gift_aid_eligible ? 'yes' : 'no',
+			$row->gift_aid_claimed ? 'yes' : 'no',
+			$row->stripe_payment_intent_id ? $row->stripe_payment_intent_id : $row->stripe_invoice_id,
+			$row->stripe_subscription_id,
+			$row->parent_id ? $row->parent_id : '',
+		);
+		return array_map( array( __CLASS__, 'csv_safe' ), $cells );
+	}
+
+	/**
+	 * Write rows to a CSV file.
+	 *
+	 * @param string $path   File path.
+	 * @param array  $header Column headings.
+	 * @param array  $rows   Rows of cells.
+	 */
+	private static function write_csv( $path, array $header, array $rows ) {
+		$out = fopen( $path, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+		fputcsv( $out, $header );
+		foreach ( $rows as $row ) {
+			fputcsv( $out, $row );
+		}
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	}
+
+	/**
+	 * Download a zip of every donor and donation, in both modes, for safekeeping.
+	 */
+	public static function download_archive() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to export donations.', 'open-give' ), 403 );
+		}
+		check_admin_referer( 'opengive_archive' );
+
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			wp_die( esc_html__( 'This server cannot create zip files (the PHP zip extension is missing). Use Export CSV on the Donations screen instead, once for test mode and once for live mode.', 'open-give' ) );
+		}
+
+		$donors = array();
+		foreach ( OpenGive_DB::get_all_donors() as $donor ) {
+			$donors[] = array_map( array( __CLASS__, 'csv_safe' ), array_values( (array) $donor ) );
+		}
+
+		$donations = array();
+		foreach ( array( 'live', 'test' ) as $mode ) {
+			$result = OpenGive_DB::query_donations(
+				array(
+					'mode'     => $mode,
+					'status'   => 'all',
+					'orderby'  => 'created_at',
+					'order'    => 'ASC',
+					'per_page' => 0,
+				)
+			);
+			foreach ( $result['rows'] as $row ) {
+				$donations[] = self::donation_csv_row( $row );
+			}
+		}
+
+		$donors_csv    = wp_tempnam( 'opengive-donors' );
+		$donations_csv = wp_tempnam( 'opengive-donations' );
+		$zip_path      = wp_tempnam( 'opengive-archive' );
+
+		self::write_csv( $donors_csv, array( 'ID', 'Mode', 'Email', 'First name', 'Last name', 'Address line 1', 'Address line 2', 'Town or city', 'Postcode', 'Country', 'Stripe customer', 'Created (UTC)', 'Updated (UTC)' ), $donors );
+		self::write_csv( $donations_csv, self::donation_csv_header(), $donations );
+
+		$date   = gmdate( 'Y-m-d' );
+		$folder = 'opengive-archive-' . $date;
+
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_path, ZipArchive::OVERWRITE ) ) {
+			wp_delete_file( $donors_csv );
+			wp_delete_file( $donations_csv );
+			wp_die( esc_html__( 'The archive could not be created. Please try again.', 'open-give' ) );
+		}
+		$zip->addFile( $donors_csv, $folder . '/donors.csv' );
+		$zip->addFile( $donations_csv, $folder . '/donations.csv' );
+		$zip->addFromString( $folder . '/README.txt', self::archive_readme( count( $donors ), count( $donations ) ) );
+		$zip->close();
+
+		wp_delete_file( $donors_csv );
+		wp_delete_file( $donations_csv );
+
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="' . $folder . '.zip"' );
+		header( 'Content-Length: ' . filesize( $zip_path ) );
+		readfile( $zip_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+		wp_delete_file( $zip_path );
+		exit;
+	}
+
+	/**
+	 * Text of the README inside the archive.
+	 *
+	 * @param int $donor_count    Donors.
+	 * @param int $donation_count Donations.
+	 * @return string
+	 */
+	private static function archive_readme( $donor_count, $donation_count ) {
+		$lines = array(
+			'OpenGive donation records',
+			'',
+			'Site: ' . home_url( '/' ),
+			'Created: ' . gmdate( 'Y-m-d H:i' ) . ' UTC',
+			'Donors: ' . $donor_count,
+			'Donations: ' . $donation_count,
+			'',
+			'donors.csv     One row per donor, per mode (test or live).',
+			'donations.csv  Every donation in both modes and every status, with the donor\'s details.',
+			'',
+			'Amounts are in the currency shown, with the fee the donor chose to cover in "Fee covered".',
+			'"Total" is what the donor paid. Rows with "Renewal of" are later payments of a regular gift.',
+			'Status "pending" means the donor started a checkout that Stripe never confirmed.',
+			'Test mode rows are not real money.',
+			'',
+			'This file contains personal data. Store it securely and delete it when you no longer need it.',
+			'Charities in the UK usually keep donation and Gift Aid records for six years.',
+			'Stripe keeps its own copy of every payment in your Stripe Dashboard.',
+		);
+		return implode( "\r\n", $lines ) . "\r\n";
 	}
 
 	/**
@@ -502,10 +635,21 @@ class OpenGive_Admin {
 				<h2 class="title"><?php esc_html_e( 'Data and privacy', 'open-give' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Archive', 'open-give' ); ?></th>
+						<td>
+							<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=opengive_archive' ), 'opengive_archive' ) ); ?>"><?php esc_html_e( 'Download full archive', 'open-give' ); ?></a></p>
+							<p class="description"><?php esc_html_e( 'A zip of every donor and donation, in test and live mode, as CSV files. Use it to keep your records when closing a site. It contains personal data, so store it securely. UK charities usually keep donation and Gift Aid records for six years.', 'open-give' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'On uninstall', 'open-give' ); ?></th>
 						<td>
 							<?php self::checkbox( 'delete_data', __( 'Delete all donors, donations and settings when the plugin is deleted', 'open-give' ) ); ?>
-							<p class="description"><?php esc_html_e( 'Leave this off unless you have exported your records. Stripe keeps its own copy of every payment.', 'open-give' ); ?></p>
+							<?php if ( OpenGive_Settings::get( 'delete_data' ) ) : ?>
+								<div class="notice notice-warning inline"><p><?php esc_html_e( 'Your donation records will be deleted when you delete this plugin. Download the full archive above first, so you still have them.', 'open-give' ); ?></p></div>
+							<?php else : ?>
+								<p class="description"><?php esc_html_e( 'Leave this off unless you have downloaded the full archive. Stripe keeps its own copy of every payment.', 'open-give' ); ?></p>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>

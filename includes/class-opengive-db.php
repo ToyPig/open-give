@@ -308,6 +308,17 @@ class OpenGive_DB {
 	}
 
 	/**
+	 * Every donor, for the full archive.
+	 *
+	 * @return array
+	 */
+	public static function get_all_donors() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT id, mode, email, first_name, last_name, address_line1, address_line2, city, postcode, country, stripe_customer_id, created_at, updated_at FROM %i ORDER BY id ASC', self::donors_table() ) );
+	}
+
+	/**
 	 * Query donations with their donor, for the admin list and the CSV export.
 	 *
 	 * @param array $args mode, status, frequency, search, orderby, order, per_page, page.
@@ -335,7 +346,9 @@ class OpenGive_DB {
 		$params = array( self::donations_table(), self::donors_table(), $args['mode'] );
 
 		// Pending rows are abandoned checkouts until Stripe confirms them, so they are hidden unless asked for.
-		if ( '' !== $args['status'] ) {
+		if ( 'all' === $args['status'] ) {
+			$where[] = '1 = 1';
+		} elseif ( '' !== $args['status'] ) {
 			$where[]  = 'g.status = %s';
 			$params[] = $args['status'];
 		} else {

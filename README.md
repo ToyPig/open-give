@@ -11,6 +11,7 @@ Simple, free, open source donations for WordPress. One-off, monthly and annual g
 - **Thank-you email** with `{name}`, `{amount}`, `{frequency}`, `{manage_link}` and `{site_name}` placeholders.
 - **Donations list** with test/live, status and type filters, search and CSV export.
 - **Privacy**: WordPress personal data exporter and eraser, and an option to delete all data on uninstall.
+- **Full archive**: a one-click zip of every donor and donation (CSV files plus a readme), for keeping records when a site closes.
 - **Own tables** for donors and donations, with Gift Aid columns ready for v1.1.
 
 ## Requirements
