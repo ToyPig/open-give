@@ -1,0 +1,197 @@
+/* OpenGive donation form. Inherits the theme's fonts and colours where it can. */
+
+.opengive {
+	--opengive-accent: var(--wp--preset--color--primary, currentColor);
+	--opengive-border: color-mix(in srgb, currentColor 25%, transparent);
+	--opengive-radius: 6px;
+	max-width: 36rem;
+}
+
+.opengive-form fieldset {
+	border: 0;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	min-width: 0;
+}
+
+.opengive-label,
+.opengive-form legend {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.5rem;
+	padding: 0;
+}
+
+.opengive-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.opengive-option {
+	position: relative;
+	flex: 1 1 5rem;
+}
+
+.opengive-option input {
+	position: absolute;
+	opacity: 0;
+	inset: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.opengive-option span {
+	display: block;
+	text-align: center;
+	padding: 0.65rem 0.75rem;
+	border: 1px solid var(--opengive-border);
+	border-radius: var(--opengive-radius);
+	cursor: pointer;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.opengive-option input:checked + span {
+	border-color: var(--opengive-accent);
+	box-shadow: inset 0 0 0 1px var(--opengive-accent);
+	font-weight: 600;
+}
+
+.opengive-option input:focus-visible + span {
+	outline: 2px solid var(--opengive-accent);
+	outline-offset: 2px;
+}
+
+.opengive-custom {
+	margin: 0.75rem 0 0;
+}
+
+.opengive-custom[hidden] {
+	display: none;
+}
+
+.opengive-money {
+	display: flex;
+	align-items: stretch;
+	max-width: 12rem;
+}
+
+.opengive-money__symbol {
+	display: flex;
+	align-items: center;
+	padding: 0 0.6rem;
+	border: 1px solid var(--opengive-border);
+	border-right: 0;
+	border-radius: var(--opengive-radius) 0 0 var(--opengive-radius);
+}
+
+.opengive-money input {
+	border-radius: 0 var(--opengive-radius) var(--opengive-radius) 0 !important;
+}
+
+.opengive-form input[type="text"],
+.opengive-form input[type="email"] {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0.6rem 0.7rem;
+	border: 1px solid var(--opengive-border);
+	border-radius: var(--opengive-radius);
+	font: inherit;
+	color: inherit;
+	background: transparent;
+}
+
+.opengive-form input[type="text"] + input[type="text"] {
+	margin-top: 0.5rem;
+}
+
+.opengive-field {
+	margin: 0 0 0.85rem;
+}
+
+.opengive-field label {
+	display: block;
+	margin-bottom: 0.3rem;
+}
+
+.opengive-optional {
+	font-weight: normal;
+	opacity: 0.7;
+}
+
+.opengive-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 0 0.85rem;
+}
+
+.opengive-fee {
+	margin: 0 0 1.5rem;
+}
+
+.opengive-fee label {
+	display: flex;
+	gap: 0.5rem;
+	align-items: flex-start;
+}
+
+.opengive-fee input {
+	margin-top: 0.3em;
+}
+
+.opengive-submit {
+	margin: 0;
+}
+
+.opengive-button {
+	width: 100%;
+	cursor: pointer;
+}
+
+.opengive-button[disabled] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.opengive-secure {
+	font-size: 0.85em;
+	opacity: 0.7;
+	text-align: center;
+	margin: 0.5rem 0 0;
+}
+
+.opengive-error {
+	color: #b32d2e;
+	margin: 0 0 1rem;
+}
+
+.opengive-notice {
+	padding: 0.75rem 1rem;
+	border-left: 4px solid var(--opengive-border);
+	margin: 0 0 1.5rem;
+}
+
+.opengive-notice p {
+	margin: 0;
+}
+
+.opengive-notice p + p {
+	margin-top: 0.5rem;
+}
+
+.opengive-notice--success {
+	border-left-color: #00a32a;
+}
+
+.opengive-notice--error {
+	border-left-color: #b32d2e;
+}
+
+/* Honeypot: hidden from people, left for bots. */
+.opengive-hp {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}

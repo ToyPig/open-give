@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "opengive/donation-form",
+	"title": "Donation form",
+	"category": "widgets",
+	"icon": "heart",
+	"description": "Take one-off and recurring donations through Stripe Checkout.",
+	"keywords": [ "donate", "donation", "give", "stripe", "charity" ],
+	"textdomain": "open-give",
+	"attributes": {
+		"amounts": { "type": "string", "default": "" },
+		"defaultAmount": { "type": "string", "default": "" },
+		"allowCustom": { "type": "string", "default": "" },
+		"minAmount": { "type": "string", "default": "" },
+		"frequencies": { "type": "array", "default": [], "items": { "type": "string" } },
+		"defaultFrequency": { "type": "string", "default": "" },
+		"coverFee": { "type": "string", "default": "" },
+		"buttonText": { "type": "string", "default": "" },
+		"thankYouPage": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "file:./index.js",
+	"style": "opengive-form"
+}

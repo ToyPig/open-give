@@ -1,0 +1,74 @@
+.opengive-copy {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	max-width: 40rem;
+}
+
+.opengive-copy input {
+	flex: 1;
+}
+
+.opengive-clear {
+	margin-left: 6px;
+}
+
+.opengive-status::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-right: 6px;
+	background: #c3c4c7;
+	vertical-align: middle;
+}
+
+.opengive-status--ok::before {
+	background: #00a32a;
+}
+
+.opengive-badge {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	font-size: 12px;
+}
+
+.opengive-badge--completed {
+	background: #edfaef;
+	color: #00611c;
+}
+
+.opengive-badge--failed {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.opengive-badge--refunded,
+.opengive-badge--partially_refunded {
+	background: #fcf9e8;
+	color: #6e5400;
+}
+
+.opengive-sub {
+	font-size: 12px;
+	color: #646970;
+}
+
+.opengive-sub--canceled,
+.opengive-sub--past_due,
+.opengive-sub--unpaid {
+	color: #8a2424;
+}
+
+.opengive-admin .column-created_at {
+	width: 16%;
+}
+
+.opengive-admin .column-total_amount,
+.opengive-admin .column-frequency,
+.opengive-admin .column-status {
+	width: 15%;
+}
