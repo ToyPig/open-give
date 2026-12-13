@@ -51,4 +51,6 @@ assets/                    Front-end and admin CSS/JS
 
 ## Licence
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+Copyright 2026 Toypig. Released under GPL-2.0-or-later; see [LICENSE](LICENSE).
+
+Source and issues: https://github.com/ToyPig/open-give

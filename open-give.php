@@ -1,12 +1,13 @@
 <?php
 /**
  * Plugin Name:       OpenGive
- * Plugin URI:        https://github.com/jordantrainor/open-give
+ * Plugin URI:        https://github.com/ToyPig/open-give
  * Description:       Simple, free, open source donations for WordPress. One-off and recurring gifts through Stripe Checkout, with a block, a shortcode and a donations list.
  * Version:           1.0.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
- * Author:            Jordan Trainor
+ * Author:            Toypig
+ * Author URI:        https://github.com/ToyPig
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       open-give
