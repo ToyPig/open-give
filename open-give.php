@@ -35,6 +35,7 @@ require_once __DIR__ . '/includes/class-opengive-privacy.php';
 if ( is_admin() ) {
 	require_once __DIR__ . '/includes/class-opengive-admin.php';
 	require_once __DIR__ . '/includes/class-opengive-list-table.php';
+	require_once __DIR__ . '/includes/class-opengive-setup.php';
 }
 
 register_activation_hook( __FILE__, array( 'OpenGive_DB', 'install' ) );
@@ -50,4 +51,5 @@ OpenGive_Privacy::init();
 
 if ( is_admin() ) {
 	OpenGive_Admin::init();
+	OpenGive_Setup::init();
 }

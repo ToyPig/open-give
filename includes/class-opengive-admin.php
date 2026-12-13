@@ -91,13 +91,13 @@ class OpenGive_Admin {
 			<a href="<?php echo esc_url( $table->export_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'open-give' ); ?></a>
 			<hr class="wp-header-end" />
 
-			<?php if ( '' === OpenGive_Settings::secret_key() ) : ?>
-				<div class="notice notice-info"><p>
+			<?php if ( ! $table->has_items() && '' === $table->search_term() ) : ?>
+				<div class="notice notice-info inline"><p>
 					<?php
 					printf(
-						/* translators: %s: settings link */
-						esc_html__( 'Connect Stripe to start taking donations: %s.', 'open-give' ),
-						'<a href="' . esc_url( admin_url( 'admin.php?page=opengive-settings' ) ) . '">' . esc_html__( 'add your keys in Settings', 'open-give' ) . '</a>'
+						/* translators: %s: link to the setup steps */
+						esc_html__( 'New to OpenGive? %s shows how to connect Stripe and add a donation form to your site.', 'open-give' ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=opengive-settings#opengive-setup' ) ) . '">' . esc_html__( 'Getting started', 'open-give' ) . '</a>'
 					);
 					?>
 				</p></div>
@@ -429,6 +429,8 @@ class OpenGive_Admin {
 				'selected'          => (int) OpenGive_Settings::get( $key ),
 				'show_option_none'  => esc_html( $empty ),
 				'option_none_value' => '0',
+				// Drafts too, so a page made with the setup shortcut stays selected before it is published.
+				'post_status'       => array( 'publish', 'draft' ),
 			)
 		);
 	}
@@ -448,6 +450,7 @@ class OpenGive_Admin {
 		<div class="wrap opengive-admin">
 			<h1><?php esc_html_e( 'Donation settings', 'open-give' ); ?></h1>
 			<?php settings_errors( OpenGive_Settings::OPTION ); ?>
+			<?php OpenGive_Setup::render(); ?>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( 'opengive_settings' ); ?>

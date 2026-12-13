@@ -183,6 +183,16 @@ class OpenGive_List_Table extends WP_List_Table {
 	}
 
 	/**
+	 * Current search text.
+	 *
+	 * @return string
+	 */
+	public function search_term() {
+		$args = self::request_args();
+		return $args['search'];
+	}
+
+	/**
 	 * Message when there are no rows.
 	 */
 	public function no_items() {
